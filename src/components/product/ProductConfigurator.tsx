@@ -184,6 +184,8 @@ export default function ProductConfigurator({
       onPointerDownCapture={markStarted}
       className="space-y-6"
     >
+      {/* Plain made-to-order pieces (bracelets) have nothing to pick. */}
+      {(isBagCharm || isNecklace) && (
       <fieldset className="space-y-3">
         <legend className="eyebrow mb-3 text-[0.65rem]">Make it yours</legend>
 
@@ -327,6 +329,7 @@ export default function ProductConfigurator({
           </>
         )}
       </fieldset>
+      )}
 
       <div className="rounded-2xl border border-ink/10 bg-cream-dark/50 px-5 py-4 text-sm">
         <ul className="space-y-1">

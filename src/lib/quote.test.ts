@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateQuote, type QuoteProduct } from "./quote";
+import { calculateQuote, isConfigurable, type QuoteProduct } from "./quote";
 import type { CustomizationData, PricingMap } from "./types";
 
 const pricing: PricingMap = {
@@ -135,5 +135,40 @@ describe("calculateQuote", () => {
     );
 
     expect(quote.total).toBe(27);
+  });
+});
+
+describe("isConfigurable", () => {
+  const madeToOrder = {
+    origin: "handmade" as const,
+    availability: "year-round" as const,
+  };
+
+  it("gives every made-to-order piece the configurator, even with no options", () => {
+    expect(isConfigurable({ ...madeToOrder, category: "bracelets" })).toBe(true);
+    expect(isConfigurable({ ...madeToOrder, category: "necklaces" })).toBe(true);
+    expect(isConfigurable({ ...madeToOrder, category: "bag-charms" })).toBe(true);
+  });
+
+  it("keeps sold and curated pieces on the inquiry link", () => {
+    expect(
+      isConfigurable({ ...madeToOrder, category: "bracelets", sold: true }),
+    ).toBe(false);
+    expect(
+      isConfigurable({
+        origin: "curated",
+        availability: "premade",
+        category: "necklaces",
+      }),
+    ).toBe(false);
+  });
+
+  it("only configures a one-of-a-kind handmade piece that has options", () => {
+    const oneOfAKind = {
+      origin: "handmade" as const,
+      availability: "premade" as const,
+    };
+    expect(isConfigurable({ ...oneOfAKind, category: "necklaces" })).toBe(true);
+    expect(isConfigurable({ ...oneOfAKind, category: "bracelets" })).toBe(false);
   });
 });
