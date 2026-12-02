@@ -46,6 +46,9 @@ export function isConfigurable(product: {
   sold?: boolean;
 }): boolean {
   if (product.origin !== "handmade" || product.sold) return false;
+  // The configurator holds the Buy now / request button, so every
+  // made-to-order piece gets it, even with no options to pick (bracelets).
+  if (product.availability === "year-round") return true;
   const offers = availableAddOns(product);
   return offers.initialCharm || offers.bagCharmOptions;
 }
